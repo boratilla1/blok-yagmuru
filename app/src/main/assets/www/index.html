@@ -1193,15 +1193,20 @@ const HOWTO=`<details><summary>Nasıl oynanır?</summary><ul>
   <li>Kırmızı » işaretleri havada bir dash daha verir</li>
   <li>Sarı altınları topla, mağazada kostüm aç</li>
   <li>Takla ve sekmeler puan getirir; art arda yaparsan kombo çarpanı artar</li></ul></details>`;
+// in the app, where ad-consent law applies, the menu offers a way to change the ad choice
+function privacyNeeded(){try{return!!(window.AndroidAds&&window.AndroidAds.privacyRequired&&window.AndroidAds.privacyRequired())}catch(e){return false}}
+window.__privacyChanged=()=>{if(screen==='menu')showMenu()};
 function showMenu(){
   screen='menu';state=state==='dead'?'menu':state;card.className='card';
   card.innerHTML=`<h1>Blok Yağmuru</h1><canvas class="hero" id="heroCv"></canvas>
     <div class="coins"><span class="coin"></span>${prof.coins}</div>
     <div class="row"><button id="bPlay">Oyna</button><button id="bShop" class="ghost">Mağaza</button></div>
-    <p>Rekor: ${bestScore} puan · ${best} m</p><button id="bTut" class="ghost" style="font-size:18px;padding:5px 14px;align-self:center">Eğitimi oyna</button>`;
+    <p>Rekor: ${bestScore} puan · ${best} m</p><button id="bTut" class="ghost" style="font-size:18px;padding:5px 14px;align-self:center">Eğitimi oyna</button>
+    ${privacyNeeded()?'<button id="bPriv" class="ghost" style="font-size:16px;padding:4px 12px;align-self:center">Reklam gizlilik ayarları</button>':''}`;
   overlay.hidden=false;renderPreview(document.getElementById('heroCv'),prof.style,prof.scarf,.55);
   document.getElementById('bPlay').onclick=()=>prof.tutorialDone?start():startTutorial();document.getElementById('bShop').onclick=()=>{Snd.click();showShop('style')};
   document.getElementById('bTut').onclick=startTutorial;
+  const bp=document.getElementById('bPriv');if(bp)bp.onclick=()=>{Snd.click();try{window.AndroidAds.showPrivacy()}catch(e){}};
   document.getElementById('bPlay').focus();
 }
 function showShop(tab){

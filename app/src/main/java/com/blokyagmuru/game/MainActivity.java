@@ -65,12 +65,18 @@ public class MainActivity extends Activity {
         ConsentRequestParameters params = new ConsentRequestParameters.Builder().build();
         consent.requestConsentInfoUpdate(this, params,
                 () -> UserMessagingPlatform.loadAndShowConsentFormIfRequired(this, formError -> {
+                    notifyPrivacy();
                     if (consent.canRequestAds()) startAds();
                 }),
                 requestError -> {
                     if (consent.canRequestAds()) startAds();
                 });
         if (consent.canRequestAds()) startAds();      // consent already given in an earlier session
+    }
+
+    /** Lets the game redraw its menu once we know whether the privacy button is needed. */
+    private void notifyPrivacy() {
+        if (web != null) web.evaluateJavascript("window.__privacyChanged&&window.__privacyChanged()", null);
     }
 
     private void startAds() {
@@ -105,6 +111,18 @@ public class MainActivity extends Activity {
 
     /** Methods the game can call from JavaScript (they arrive on a background thread). */
     private class AdsBridge {
+        /** True where the law requires a way to change ad consent (EEA, UK, Switzerland). */
+        @JavascriptInterface
+        public boolean privacyRequired() {
+            return consent != null && consent.getPrivacyOptionsRequirementStatus()
+                    == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+        }
+
+        @JavascriptInterface
+        public void showPrivacy() {
+            runOnUiThread(() -> UserMessagingPlatform.showPrivacyOptionsForm(MainActivity.this, formError -> hideBars()));
+        }
+
         @JavascriptInterface
         public boolean isReady() {
             return interstitial != null;
