@@ -1,0 +1,66 @@
+plugins {
+    id 'com.android.application'
+}
+
+// AdMob IDs. The test build always uses Google's official test ad unit, so it's safe to tap.
+def ADMOB_APP_ID           = "ca-app-pub-9385654020034905~4730746138"
+def AD_UNIT_INTERSTITIAL   = "ca-app-pub-9385654020034905/5746202495"
+def TEST_UNIT_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712"
+
+android {
+    namespace 'com.blokyagmuru.game'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.blokyagmuru.game"
+        minSdk 24
+        targetSdk 36
+        versionCode 10
+        versionName "1.9"
+        manifestPlaceholders = [admobAppId: ADMOB_APP_ID]
+    }
+
+    // Upload key (same key as every APK so far). Comes from the KEYSTORE_FILE / KEYSTORE_PASSWORD
+    // environment variables, which GitHub fills from the repository secrets.
+    signingConfigs {
+        upload {
+            storeFile file(System.getenv("KEYSTORE_FILE") ?: "${rootDir}/upload.p12")
+            storePassword System.getenv("KEYSTORE_PASSWORD")
+            keyAlias "blokyagmuru"
+            keyPassword System.getenv("KEYSTORE_PASSWORD")
+            storeType "pkcs12"
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.upload
+            versionNameSuffix "-test"
+            buildConfigField "String", "AD_UNIT_INTERSTITIAL", "\"${TEST_UNIT_INTERSTITIAL}\""
+        }
+        release {
+            signingConfig signingConfigs.upload
+            minifyEnabled false
+            buildConfigField "String", "AD_UNIT_INTERSTITIAL", "\"${AD_UNIT_INTERSTITIAL}\""
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:24.9.0'
+    implementation 'com.google.android.ump:user-messaging-platform:3.1.0'
+}
